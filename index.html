@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#F48FB1; --pink-soft:#F8BBD0; --lavender:#CE93D8; --baby:#90CAF9;
+    --mint:#A5D6A7; --purple:#B39DDB; --peach:#FFCC80;
+    --cream:#FFF8F4; --card:#FFFFFF; --text:#4A4458; --muted:#8A8194;
+    --line:#F0E9F2; --radius:22px;
+    --grad:linear-gradient(135deg,#F48FB1,#CE93D8);
+    --shadow:0 8px 24px rgba(179,157,219,.18);
+  }
+  html[data-theme="dark"]{
+    --cream:#1E1B24; --card:#2A2632; --text:#EDE7F2; --muted:#A79FB3;
+    --line:#3A3445; --shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;background:var(--cream);color:var(--text);
+    font-family:'Nunito',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    font-size:15px;-webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.disp{font-family:'Quicksand','Nunito',sans-serif;}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:88px;position:relative;}
+  /* ---- shared ---- */
+  .grad{background:var(--grad);}
+  .header{background:var(--grad);color:#fff;padding:26px 20px 24px;border-radius:0 0 28px 28px;}
+  .header h1{margin:0;font-size:24px;font-weight:700;}
+  .header .sub{opacity:.92;font-size:13px;margin-top:3px;}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;}
+  .pad{padding:18px;}
+  .section-title{font-family:'Quicksand';font-weight:700;font-size:17px;margin:22px 4px 12px;display:flex;justify-content:space-between;align-items:center;}
+  .link{color:var(--pink);font-weight:700;font-size:13px;cursor:pointer;background:none;border:none;}
+  .muted{color:var(--muted);}
+  .row{display:flex;align-items:center;gap:12px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .btn{border:none;border-radius:16px;padding:14px;font-family:'Quicksand';font-weight:700;font-size:15px;cursor:pointer;color:#fff;background:var(--grad);width:100%;box-shadow:var(--shadow);}
+  .btn.secondary{background:var(--card);color:var(--text);border:1.5px solid var(--line);box-shadow:none;}
+  .btn.danger{background:linear-gradient(135deg,#ef9a9a,#e57373);}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;}
+  .pill.fixed{background:rgba(206,147,216,.18);color:#9b59b6;}
+  .pill.variable{background:rgba(144,202,249,.22);color:#3f7fc1;}
+  .pill.mixed{background:rgba(255,204,128,.25);color:#c47e1a;}
+  .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;}
+  input,select{font-family:'Nunito';font-size:15px;color:var(--text);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;width:100%;outline:none;}
+  input:focus,select:focus{border-color:var(--pink);}
+  label.field{display:block;margin:14px 0 6px;font-weight:700;font-size:13px;color:var(--muted);}
+  .amount-input{font-size:34px;font-weight:800;text-align:center;border:none;background:none;width:100%;color:var(--text);font-family:'Quicksand';}
+  .empty{text-align:center;padding:48px 24px;color:var(--muted);}
+  .empty .ico{font-size:48px;opacity:.5;}
+  .empty .t{font-weight:800;margin-top:10px;color:var(--text);}
+  /* ---- list items ---- */
+  .item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+  .item:last-child{border-bottom:none;}
+  .item .name{font-weight:700;}
+  .item .note{font-size:12.5px;color:var(--muted);}
+  .item .amt{margin-left:auto;font-weight:800;text-align:right;}
+  /* ---- table ---- */
+  .trow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+  .trow:last-child{border-bottom:none;}
+  .thead{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+  /* ---- bottom nav ---- */
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);box-shadow:0 -4px 18px rgba(179,157,219,.16);display:flex;justify-content:space-around;padding:8px 6px 10px;z-index:20;}
+  .nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10.5px;font-weight:700;cursor:pointer;flex:1;font-family:'Nunito';}
+  .nav button.active{color:var(--pink);}
+  .nav .ic{font-size:21px;}
+  .fab{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:var(--grad);color:#fff;border:none;font-size:30px;box-shadow:0 8px 20px rgba(244,143,177,.5);cursor:pointer;z-index:21;display:flex;align-items:center;justify-content:center;}
+  /* ---- modal ---- */
+  .sheet-bg{position:fixed;inset:0;background:rgba(40,30,55,.45);z-index:40;display:none;align-items:flex-end;justify-content:center;}
+  .sheet-bg.open{display:flex;}
+  .sheet{background:var(--cream);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:8px 18px 28px;animation:rise .25s ease;}
+  .sheet.center{border-radius:26px;margin:auto;max-height:88vh;}
+  .sheet-bg.center-mode{align-items:center;padding:16px;}
+  @keyframes rise{from{transform:translateY(40px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .grab{width:42px;height:4px;background:var(--muted);opacity:.4;border-radius:4px;margin:10px auto 6px;}
+  .sheet h2{font-size:19px;margin:6px 2px 14px;}
+  .seg{display:flex;gap:10px;}
+  .seg .opt{flex:1;border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:center;font-weight:700;cursor:pointer;background:var(--card);}
+  .seg .opt.on{border-color:var(--pink);background:rgba(244,143,177,.1);color:var(--pink);}
+  .swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;}
+  .swatch.on{border-color:var(--text);}
+  .iconpick{font-size:20px;width:42px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;}
+  .iconpick.on{border-color:var(--pink);background:rgba(244,143,177,.12);}
+  .setting{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;}
+  .setting:last-child{border-bottom:none;}
+  .setting .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto;}
+  .setting .lab{font-weight:700;}
+  .setting .desc{font-size:12px;color:var(--muted);}
+  .setting .right{margin-left:auto;color:var(--muted);}
+  /* toggle */
+  .toggle{width:46px;height:27px;border-radius:999px;background:var(--line);position:relative;transition:.2s;flex:0 0 auto;}
+  .toggle.on{background:var(--pink);}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;}
+  .toggle.on::after{left:22px;}
+  /* pin */
+  .pindots{display:flex;gap:14px;justify-content:center;margin:22px 0;}
+  .pindot{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.4);}
+  .pindot.f{background:#fff;}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:280px;margin:0 auto;}
+  .keys button{background:rgba(255,255,255,.18);border:none;color:#fff;font-size:24px;font-weight:700;padding:16px;border-radius:18px;cursor:pointer;font-family:'Quicksand';}
+  /* charts */
+  .bar-wrap{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:8px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
+  .bar{width:70%;border-radius:8px 8px 4px 4px;min-height:3px;transition:height .4s;}
+  .bar-lab{font-size:10.5px;color:var(--muted);font-weight:700;}
+  .legend{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;}
+  .legdot{width:11px;height:11px;border-radius:3px;flex:0 0 auto;}
+  .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--cream);padding:12px 20px;border-radius:14px;font-weight:700;font-size:13.5px;z-index:60;opacity:0;transition:.3s;pointer-events:none;max-width:90%;text-align:center;}
+  .toast.show{opacity:1;}
+  .hidden{display:none !important;}
+  /* print */
+  @media print{
+    body{background:#fff;}
+    .app,.nav,.fab,.sheet-bg{display:none !important;}
+    #printArea{display:block !important;}
+  }
+  #printArea{display:none;padding:30px;color:#3a3340;font-family:'Nunito',sans-serif;}
+  #printArea table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;}
+  #printArea th,#printArea td{border:1px solid #ddd;padding:6px 8px;text-align:left;}
+  #printArea th{background:#f2e9f5;}
+  #printArea .pbanner{background:linear-gradient(135deg,#F48FB1,#CE93D8);color:#fff;padding:20px;border-radius:14px;}
+</style>
+</head>
+<body>
+
+<!-- ============ PIN LOCK ============ -->
+<div id="lockScreen" class="hidden" style="position:fixed;inset:0;background:var(--grad);z-index:100;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;">
+  <div style="font-size:54px;">&#128274;</div>
+  <h1 style="margin:14px 0 2px;font-family:'Quicksand';">Welcome back</h1>
+  <div id="lockMsg" style="opacity:.9;">Enter your PIN</div>
+  <div class="pindots" id="pinDots"></div>
+  <div class="keys" id="keypad"></div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div class="app" id="app">
+
+  <!-- DASHBOARD -->
+  <section id="view-dash" class="view">
+    <div class="header">
+      <h1 id="greeting">Hello 👋</h1>
+      <div class="sub">Here's your spending this month</div>
+      <div style="font-size:34px;font-weight:800;font-family:'Quicksand';margin-top:14px;" id="monthTotal">—</div>
+      <div class="sub" id="monthLabel"></div>
+    </div>
+    <div class="pad">
+      <div class="row" style="gap:10px;">
+        <button class="card" style="flex:1;text-align:center;cursor:pointer;border:none;" onclick="openAdd()"><div style="font-size:22px;">➕</div><div style="font-weight:700;font-size:12.5px;margin-top:4px;">Add</div></button>
+        <button class="card" style="flex:1;text-align:center;cursor:pointer;border:none;" onclick="openSearch()"><div style="font-size:22px;">🔍</div><div style="font-weight:700;font-size:12.5px;margin-top:4px;">Search</div></button>
+        <button class="card" style="flex:1;text-align:center;cursor:pointer;border:none;" onclick="go('export')"><div style="font-size:22px;">📤</div><div style="font-weight:700;font-size:12.5px;margin-top:4px;">Export</div></button>
+      </div>
+      <div class="grid2" style="margin-top:14px;" id="statGrid"></div>
+      <div class="section-title">Recent <button class="link" onclick="go('table')">See all</button></div>
+      <div class="card" id="recentCard"></div>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section id="view-table" class="view hidden">
+    <div class="header"><h1>Expenses</h1><div class="sub">Grouped by day — tap a day for details</div></div>
+    <div class="pad">
+      <div class="card">
+        <div class="trow thead"><div>Date</div><div>Type</div><div>Total</div></div>
+        <div id="tableRows"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="view-summary" class="view hidden">
+    <div class="header"><h1>Categories</h1><div class="sub">Where your money goes</div>
+      <div style="font-size:30px;font-weight:800;font-family:'Quicksand';margin-top:12px;" id="allTimeTotal">—</div>
+      <div class="sub">All-time total</div>
+    </div>
+    <div class="pad" id="summaryList"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="view-stats" class="view hidden">
+    <div class="header"><h1>Statistics</h1><div class="sub">Your spending patterns</div></div>
+    <div class="pad" id="statsBody"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view hidden">
+    <div class="header"><h1>Settings</h1><div class="sub">Personalise and protect your data</div></div>
+    <div class="pad">
+      <div class="section-title">Appearance</div>
+      <div class="card">
+        <div class="setting" onclick="toggleDark()">
+          <div class="ic" style="background:rgba(179,157,219,.18);">🌙</div>
+          <div><div class="lab">Dark mode</div><div class="desc">Switch the theme</div></div>
+          <div class="toggle" id="tgDark"></div>
+        </div>
+        <div class="setting" onclick="openCurrency()">
+          <div class="ic" style="background:rgba(165,214,167,.25);">💱</div>
+          <div><div class="lab">Currency</div><div class="desc" id="curDesc">—</div></div>
+          <div class="right">›</div>
+        </div>
+      </div>
+
+      <div class="section-title">Security</div>
+      <div class="card">
+        <div class="setting" onclick="togglePin()">
+          <div class="ic" style="background:rgba(244,143,177,.18);">🔒</div>
+          <div><div class="lab">PIN lock</div><div class="desc">Ask for a PIN on open</div></div>
+          <div class="toggle" id="tgPin"></div>
+        </div>
+      </div>
+
+      <div class="section-title">Data</div>
+      <div class="card">
+        <div class="setting" onclick="backupJSON()">
+          <div class="ic" style="background:rgba(144,202,249,.22);">💾</div>
+          <div><div class="lab">Back up to file</div><div class="desc">Download all your data (.json)</div></div>
+          <div class="right">›</div>
+        </div>
+        <div class="setting" onclick="document.getElementById('restoreFile').click()">
+          <div class="ic" style="background:rgba(255,204,128,.25);">♻️</div>
+          <div><div class="lab">Restore from file</div><div class="desc">Replace data with a backup</div></div>
+          <div class="right">›</div>
+        </div>
+        <div class="setting" onclick="exportCSV()">
+          <div class="ic" style="background:rgba(165,214,167,.25);">📄</div>
+          <div><div class="lab">Export CSV</div><div class="desc">Open in Excel / Sheets</div></div>
+          <div class="right">›</div>
+        </div>
+      </div>
+
+      <div class="section-title">About</div>
+      <div class="card">
+        <div class="setting" onclick="showAbout()">
+          <div class="ic" style="background:rgba(206,147,216,.18);">ℹ️</div>
+          <div><div class="lab">About this app</div><div class="desc">Version &amp; info</div></div>
+          <div class="right">›</div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreJSON(event)">
+  </section>
+
+  <!-- EXPORT -->
+  <section id="view-export" class="view hidden">
+    <div class="header"><h1>Export</h1><div class="sub">Save or print your expenses</div></div>
+    <div class="pad">
+      <div class="grid2">
+        <div><label class="field">From</label><input type="date" id="exFrom"></div>
+        <div><label class="field">To</label><input type="date" id="exTo"></div>
+      </div>
+      <div id="exSummary" class="card" style="margin-top:16px;text-align:center;"></div>
+      <div class="section-title">Export as</div>
+      <button class="btn" onclick="printPDF()">🖨️ PDF report (Print → Save as PDF)</button>
+      <button class="btn secondary" style="margin-top:12px;" onclick="exportCSV(true)">📄 CSV spreadsheet</button>
+      <button class="btn secondary" style="margin-top:12px;" onclick="go('dash')">← Back</button>
+    </div>
+  </section>
+
+</div><!-- /app -->
+
+<!-- FAB + NAV -->
+<button class="fab" id="fab" onclick="openAdd()">+</button>
+<nav class="nav" id="nav">
+  <button data-v="dash" class="active" onclick="go('dash')"><span class="ic">🏠</span>Home</button>
+  <button data-v="table" onclick="go('table')"><span class="ic">📋</span>Table</button>
+  <button data-v="summary" onclick="go('summary')"><span class="ic">🥧</span>Summary</button>
+  <button data-v="stats" onclick="go('stats')"><span class="ic">📊</span>Stats</button>
+  <button data-v="settings" onclick="go('settings')"><span class="ic">⚙️</span>Settings</button>
+</nav>
+
+<!-- generic bottom sheet -->
+<div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ============================================================
+   Expense Tracker — single-file local web app
+   Data is stored in this browser via localStorage.
+   Use Settings → Back up to file to keep a safe copy.
+============================================================ */
+const PALETTE = ["#F48FB1","#CE93D8","#90CAF9","#A5D6A7","#B39DDB","#FFCC80","#FFAB91","#80CBC4","#F8BBD0","#9FA8DA","#FFD54F","#A1887F"];
+const ICONS = ["🍔","🚌","🧾","🛍️","💊","📚","🎬","🏠","⛽","💼","🎁","☕","✈️","📱","🐾","💅","🏋️","🎮","🍷","🧺","💡","🚗","🍕","💰"];
+const CURRENCIES = [
+  ["LKR","Rs.","Sri Lankan Rupee"],["INR","₹","Indian Rupee"],["USD","$","US Dollar"],
+  ["EUR","€","Euro"],["GBP","£","British Pound"],["AUD","A$","Australian Dollar"],
+  ["JPY","¥","Japanese Yen"],["AED","AED","UAE Dirham"]
+];
+const DEFAULT_CATS = [
+  ["Food","🍔","#F48FB1"],["Transport","🚌","#90CAF9"],["Bills","🧾","#B39DDB"],
+  ["Shopping","🛍️","#F8BBD0"],["Medical","💊","#A5D6A7"],["Education","📚","#CE93D8"],
+  ["Entertainment","🎬","#FFCC80"],["Rent","🏠","#FFAB91"],["Fuel","⛽","#80CBC4"],
+  ["Salary","💼","#9FA8DA"],["Others","🎁","#FFD54F"]
+];
+
+/* ---------- state ---------- */
+let DB = load();
+function load(){
+  try{
+    const raw = localStorage.getItem('et_data_v1');
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {
+    expenses:[],
+    categories: DEFAULT_CATS.map((c,i)=>({id:i+1,name:c[0],icon:c[1],color:c[2]})),
+    settings:{currency:'LKR',dark:false,pinEnabled:false,pin:''},
+    seq: DEFAULT_CATS.length+1
+  };
+}
+function save(){ try{ localStorage.setItem('et_data_v1',JSON.stringify(DB)); }catch(e){ toast('Could not save — storage may be full'); } }
+function nextId(){ DB.seq=(DB.seq||1)+1; return DB.seq; }
+
+/* ---------- helpers ---------- */
+const $ = s=>document.querySelector(s);
+const sym = ()=> (CURRENCIES.find(c=>c[0]===DB.settings.currency)||CURRENCIES[0])[1];
+function money(v){
+  const s = sym();
+  const n = new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}).format(v||0);
+  return (s.length>1 && s!=='Rs.') ? s+' '+n : s+n;
+}
+function cat(id){ return DB.categories.find(c=>c.id===id) || {name:'Unknown',icon:'❓',color:'#ccc'}; }
+const todayISO = ()=> new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local
+function prettyDate(iso){ const d=new Date(iso+'T00:00:00'); return d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}); }
+function monthName(d){ return d.toLocaleDateString(undefined,{month:'long',year:'numeric'}); }
+function sameMonth(iso,d){ const x=new Date(iso+'T00:00:00'); return x.getMonth()===d.getMonth()&&x.getFullYear()===d.getFullYear(); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ---------- navigation ---------- */
+let current='dash';
+function go(v){
+  current=v;
+  document.querySelectorAll('.view').forEach(s=>s.classList.add('hidden'));
+  $('#view-'+v).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.v===v));
+  $('#nav').classList.toggle('hidden', v==='export');
+  $('#fab').classList.toggle('hidden', v==='export');
+  window.scrollTo(0,0);
+  render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(current==='dash') renderDash();
+  if(current==='table') renderTable();
+  if(current==='summary') renderSummary();
+  if(current==='stats') renderStats();
+  if(current==='settings') renderSettings();
+  if(current==='export') renderExport();
+}
+
+function renderDash(){
+  const now=new Date();
+  const hr=now.getHours();
+  $('#greeting').textContent = (hr<12?'Good morning ☀️':hr<18?'Good afternoon 🌸':'Good evening 🌙');
+  $('#monthLabel').textContent = monthName(now);
+  const monthExp = DB.expenses.filter(e=>sameMonth(e.date,now));
+  const monthTotal = monthExp.reduce((s,e)=>s+e.amount,0);
+  $('#monthTotal').textContent = money(monthTotal);
+  const today = todayISO();
+  const todayTotal = DB.expenses.filter(e=>e.date===today).reduce((s,e)=>s+e.amount,0);
+  const fixed = monthExp.filter(e=>e.type==='Fixed').reduce((s,e)=>s+e.amount,0);
+  const variable = monthExp.filter(e=>e.type==='Variable').reduce((s,e)=>s+e.amount,0);
+  $('#statGrid').innerHTML = [
+    statCard('📅','Today',money(todayTotal),'var(--pink)'),
+    statCard('🗂️','Categories',DB.categories.length,'var(--lavender)'),
+    statCard('📌','Fixed',money(fixed),'var(--purple)'),
+    statCard('🌊','Variable',money(variable),'var(--baby)')
+  ].join('');
+  const recent = [...DB.expenses].sort(byDateDesc).slice(0,6);
+  $('#recentCard').innerHTML = recent.length ? recent.map(expItem).join('')
+    : emptyHTML('🌷','No expenses yet','Tap + to add your first one');
+}
+function statCard(ic,label,val,col){
+  return `<div class="card" style="padding:15px;">
+    <div style="width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;background:${col};">${ic}</div>
+    <div style="font-weight:800;font-size:17px;margin-top:10px;font-family:'Quicksand';">${val}</div>
+    <div class="muted" style="font-size:12px;font-weight:700;">${label}</div></div>`;
+}
+function expItem(e){
+  const c=cat(e.categoryId);
+  return `<div class="item" onclick="openAdd(${e.id})">
+    <div class="avatar" style="background:${hex(c.color,.18)};">${c.icon}</div>
+    <div style="min-width:0;"><div class="name">${esc(c.name)}</div>
+      <div class="note">${esc(e.note||prettyDate(e.date))}</div></div>
+    <div class="amt">${money(e.amount)}<div><span class="pill ${e.type.toLowerCase()}">${e.type}</span></div></div>
+  </div>`;
+}
+function byDateDesc(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.id-a.id); }
+
+function renderTable(){
+  const groups={};
+  DB.expenses.forEach(e=>{ (groups[e.date]=groups[e.date]||[]).push(e); });
+  const days=Object.keys(groups).sort().reverse();
+  if(!days.length){ $('#tableRows').innerHTML=emptyHTML('📋','Nothing here yet','Your daily totals will show up here'); return; }
+  $('#tableRows').innerHTML = days.map(d=>{
+    const list=groups[d]; const total=list.reduce((s,e)=>s+e.amount,0);
+    const types=new Set(list.map(e=>e.type));
+    const t = types.size>1?'mixed':[...types][0].toLowerCase();
+    const tl = types.size>1?'Mixed':[...types][0];
+    return `<div class="trow" onclick="dayPopup('${d}')">
+      <div><div style="font-weight:700;">${prettyDate(d)}</div><div class="muted" style="font-size:12px;">${list.length} item${list.length>1?'s':''}</div></div>
+      <div><span class="pill ${t}">${tl}</span></div>
+      <div style="font-weight:800;text-align:right;">${money(total)}</div></div>`;
+  }).join('');
+}
+
+function renderSummary(){
+  const total=DB.expenses.reduce((s,e)=>s+e.amount,0);
+  $('#allTimeTotal').textContent=money(total);
+  const byCat={};
+  DB.expenses.forEach(e=>{ byCat[e.categoryId]=(byCat[e.categoryId]||0)+e.amount; });
+  const rows=Object.entries(byCat).map(([id,v])=>({c:cat(+id),v,id:+id})).sort((a,b)=>b.v-a.v);
+  if(!rows.length){ $('#summaryList').innerHTML=emptyHTML('🥧','No data yet','Add expenses to see category totals'); return; }
+  $('#summaryList').innerHTML = rows.map(r=>{
+    const pct = total? Math.round(r.v/total*100):0;
+    return `<div class="card" style="margin-bottom:12px;cursor:pointer;" onclick="catDetail(${r.id})">
+      <div class="row"><div class="avatar" style="background:${hex(r.c.color,.18)};">${r.c.icon}</div>
+        <div style="flex:1;"><div style="font-weight:800;">${esc(r.c.name)}</div>
+          <div style="height:7px;background:var(--line);border-radius:5px;margin-top:7px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${r.c.color};border-radius:5px;"></div></div></div>
+        <div style="text-align:right;"><div style="font-weight:800;">${money(r.v)}</div><div class="muted" style="font-size:12px;">${pct}%</div></div>
+      </div></div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const body=$('#statsBody');
+  if(!DB.expenses.length){ body.innerHTML=emptyHTML('📊','No data to chart','Add some expenses first'); return; }
+  const now=new Date();
+  // last 6 months
+  const months=[]; for(let i=5;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); months.push(d); }
+  const mTotals=months.map(d=>({lab:d.toLocaleDateString(undefined,{month:'short'}), v:DB.expenses.filter(e=>sameMonth(e.date,d)).reduce((s,e)=>s+e.amount,0)}));
+  // last 7 days
+  const days=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d); }
+  const dTotals=days.map(d=>{ const iso=d.toLocaleDateString('en-CA'); return {lab:d.toLocaleDateString(undefined,{weekday:'narrow'}), v:DB.expenses.filter(e=>e.date===iso).reduce((s,e)=>s+e.amount,0)}; });
+  // category this month
+  const byCat={}; DB.expenses.filter(e=>sameMonth(e.date,now)).forEach(e=>{ byCat[e.categoryId]=(byCat[e.categoryId]||0)+e.amount; });
+  const catRows=Object.entries(byCat).map(([id,v])=>({c:cat(+id),v})).sort((a,b)=>b.v-a.v);
+  // fixed vs variable this month
+  const mExp=DB.expenses.filter(e=>sameMonth(e.date,now));
+  const fx=mExp.filter(e=>e.type==='Fixed').reduce((s,e)=>s+e.amount,0);
+  const vr=mExp.filter(e=>e.type==='Variable').reduce((s,e)=>s+e.amount,0);
+
+  body.innerHTML =
+    chartCard('Monthly spending','Last 6 months', barChart(mTotals,'#F48FB1')) +
+    chartCard('This week','Last 7 days', barChart(dTotals,'#90CAF9')) +
+    (catRows.length? chartCard('By category','This month', donut(catRows.map(r=>({v:r.v,color:r.c.color})), catRows.map(r=>`${r.c.icon} ${esc(r.c.name)}`)) ) : '') +
+    ((fx+vr)>0? chartCard('Fixed vs Variable','This month', donut([{v:fx,color:'#B39DDB'},{v:vr,color:'#90CAF9'}], [`📌 Fixed — ${money(fx)}`,`🌊 Variable — ${money(vr)}`]) ) : '');
+}
+function chartCard(t,sub,inner){ return `<div class="card" style="margin-bottom:14px;"><div style="font-weight:800;font-family:'Quicksand';font-size:16px;">${t}</div><div class="muted" style="font-size:12px;margin-bottom:8px;">${sub}</div>${inner}</div>`; }
+function barChart(data,color){
+  const max=Math.max(...data.map(d=>d.v),1);
+  return `<div class="bar-wrap">${data.map(d=>`<div class="bar-col"><div class="bar" style="height:${Math.max(d.v/max*100,2)}%;background:${color};"></div><div class="bar-lab">${d.lab}</div></div>`).join('')}</div>`;
+}
+function donut(parts,labels){
+  const total=parts.reduce((s,p)=>s+p.v,0)||1;
+  let off=0; const R=54,C=2*Math.PI*R;
+  const segs=parts.map(p=>{ const len=p.v/total*C; const s=`<circle r="${R}" cx="60" cy="60" fill="none" stroke="${p.color}" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`; off+=len; return s; }).join('');
+  const leg=parts.map((p,i)=>`<div class="legend"><span class="legdot" style="background:${p.color};"></span>${labels[i]} <span style="margin-left:auto;font-weight:700;">${Math.round(p.v/total*100)}%</span></div>`).join('');
+  return `<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;"><svg viewBox="0 0 120 120" style="width:120px;height:120px;flex:0 0 auto;"><circle r="54" cx="60" cy="60" fill="none" stroke="var(--line)" stroke-width="16"/>${segs}</svg><div style="flex:1;min-width:150px;">${leg}</div></div>`;
+}
+
+function renderSettings(){
+  $('#tgDark').classList.toggle('on',DB.settings.dark);
+  $('#tgPin').classList.toggle('on',DB.settings.pinEnabled);
+  const c=CURRENCIES.find(x=>x[0]===DB.settings.currency)||CURRENCIES[0];
+  $('#curDesc').textContent=`${c[2]} (${c[1]})`;
+}
+
+function renderExport(){
+  if(!$('#exFrom').value){ const now=new Date(); $('#exFrom').value=new Date(now.getFullYear(),now.getMonth(),1).toLocaleDateString('en-CA'); $('#exTo').value=todayISO(); }
+  updateExSummary();
+}
+function rangeExp(){
+  const f=$('#exFrom').value, t=$('#exTo').value;
+  return DB.expenses.filter(e=> (!f||e.date>=f) && (!t||e.date<=t) );
+}
+function updateExSummary(){
+  const list=rangeExp(); const total=list.reduce((s,e)=>s+e.amount,0);
+  $('#exSummary').innerHTML=`<div style="font-weight:800;font-size:24px;font-family:'Quicksand';">${money(total)}</div><div class="muted">${list.length} entr${list.length===1?'y':'ies'} in range</div>`;
+}
+
+/* ---------- empty / utils ---------- */
+function emptyHTML(ic,t,s){ return `<div class="empty"><div class="ico">${ic}</div><div class="t">${t}</div><div>${s||''}</div></div>`; }
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function hex(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+
+/* ============================================================
+   ADD / EDIT EXPENSE
+============================================================ */
+function openAdd(id){
+  const e = id? DB.expenses.find(x=>x.id===id):null;
+  const state = e? {...e} : {date:todayISO(),categoryId:DB.categories[0]?.id,note:'',amount:'',type:'Variable'};
+  openSheet(`
+    <div class="grab"></div>
+    <h2>${e?'Edit expense':'New expense'}</h2>
+    <div class="card" style="padding:22px;text-align:center;">
+      <div class="muted" style="font-weight:700;font-size:13px;">${sym()}</div>
+      <input class="amount-input" id="fAmount" inputmode="decimal" placeholder="0.00" value="${e?e.amount:''}">
+    </div>
+    <label class="field">Date</label>
+    <input type="date" id="fDate" value="${state.date}" max="${todayISO()}">
+    <label class="field">Category <button class="link" onclick="openCategories()">Manage</button></label>
+    <select id="fCat">${DB.categories.map(c=>`<option value="${c.id}" ${c.id===state.categoryId?'selected':''}>${c.icon} ${esc(c.name)}</option>`).join('')}</select>
+    <label class="field">Note (optional)</label>
+    <input id="fNote" placeholder="e.g. Lunch with friends" value="${esc(state.note)}">
+    <label class="field">Payment type</label>
+    <div class="seg" id="fType">
+      <div class="opt ${state.type==='Fixed'?'on':''}" data-t="Fixed" onclick="pickType(this)">📌 Fixed</div>
+      <div class="opt ${state.type==='Variable'?'on':''}" data-t="Variable" onclick="pickType(this)">🌊 Variable</div>
+    </div>
+    <button class="btn" style="margin-top:20px;" onclick="saveExpense(${id||0})">${e?'Save changes':'Add expense'}</button>
+    ${e?`<button class="btn danger" style="margin-top:10px;" onclick="deleteExpense(${id})">Delete</button>`:''}
+  `);
+  setTimeout(()=>$('#fAmount')&&$('#fAmount').focus(),200);
+}
+let pickedType='Variable';
+function pickType(el){ document.querySelectorAll('#fType .opt').forEach(o=>o.classList.remove('on')); el.classList.add('on'); pickedType=el.dataset.t; }
+function saveExpense(id){
+  const amt=parseFloat($('#fAmount').value);
+  if(!amt||amt<=0){ toast('Enter an amount greater than 0'); return; }
+  const typeEl=document.querySelector('#fType .opt.on');
+  const obj={ date:$('#fDate').value||todayISO(), categoryId:+$('#fCat').value, note:$('#fNote').value.trim(), amount:Math.round(amt*100)/100, type:typeEl?typeEl.dataset.t:'Variable' };
+  if(id){ const i=DB.expenses.findIndex(x=>x.id===id); DB.expenses[i]={...DB.expenses[i],...obj}; }
+  else{ obj.id=nextId(); DB.expenses.push(obj); }
+  save(); closeSheet(); toast(id?'Expense updated':'Expense added'); render();
+}
+function deleteExpense(id){
+  if(!confirm('Delete this expense?'))return;
+  DB.expenses=DB.expenses.filter(x=>x.id!==id); save(); closeSheet(); toast('Expense deleted'); render();
+}
+
+/* ============================================================
+   DAY POPUP / CATEGORY DETAIL / SEARCH
+============================================================ */
+function dayPopup(d){
+  const list=DB.expenses.filter(e=>e.date===d).sort((a,b)=>b.id-a.id);
+  const total=list.reduce((s,e)=>s+e.amount,0);
+  openSheet(`<div class="grab"></div><h2>${prettyDate(d)}</h2>
+    <div class="card">${list.map(expItem).join('')}
+    <div class="item" style="border-top:2px solid var(--line);"><div class="name">Total</div><div class="amt" style="color:var(--pink);">${money(total)}</div></div></div>`);
+}
+function catDetail(id){
+  const c=cat(id);
+  const list=DB.expenses.filter(e=>e.categoryId===id).sort(byDateDesc);
+  const total=list.reduce((s,e)=>s+e.amount,0);
+  openSheet(`<div class="grab"></div>
+    <div class="card" style="background:${hex(c.color,.16)};text-align:center;margin-bottom:14px;">
+      <div style="font-size:34px;">${c.icon}</div><div style="font-weight:800;font-size:18px;">${esc(c.name)}</div>
+      <div style="font-weight:800;font-size:24px;font-family:'Quicksand';margin-top:4px;">${money(total)}</div>
+      <div class="muted">${list.length} entr${list.length===1?'y':'ies'}</div></div>
+    <div class="card">${list.length?list.map(expItem).join(''):emptyHTML('🌸','Nothing here','')}</div>`);
+}
+function openSearch(){
+  openSheet(`<div class="grab"></div><h2>Search</h2>
+    <input id="sQ" placeholder="Category, note, amount, date…" oninput="runSearch()" autofocus>
+    <div class="seg" style="margin-top:12px;" id="sFilter">
+      <div class="opt on" data-f="All" onclick="pickFilter(this)">All</div>
+      <div class="opt" data-f="Fixed" onclick="pickFilter(this)">Fixed</div>
+      <div class="opt" data-f="Variable" onclick="pickFilter(this)">Variable</div></div>
+    <div id="sResults" style="margin-top:14px;"></div>`);
+  setTimeout(()=>{$('#sQ')&&$('#sQ').focus();runSearch();},200);
+}
+let sFilter='All';
+function pickFilter(el){ document.querySelectorAll('#sFilter .opt').forEach(o=>o.classList.remove('on')); el.classList.add('on'); sFilter=el.dataset.f; runSearch(); }
+function runSearch(){
+  const q=($('#sQ').value||'').toLowerCase().trim();
+  let list=DB.expenses.filter(e=>{
+    if(sFilter!=='All'&&e.type!==sFilter)return false;
+    if(!q)return true;
+    const c=cat(e.categoryId);
+    return [c.name,e.note,String(e.amount),prettyDate(e.date),e.type,e.date].join(' ').toLowerCase().includes(q);
+  }).sort(byDateDesc);
+  $('#sResults').innerHTML = list.length? `<div class="card">${list.slice(0,50).map(expItem).join('')}</div>` : emptyHTML('🔍','No matches','Try a different search');
+}
+
+/* ============================================================
+   CATEGORIES MANAGER
+============================================================ */
+function openCategories(){
+  openSheet(`<div class="grab"></div><h2>Categories</h2>
+    <div class="card" id="catList"></div>
+    <button class="btn" style="margin-top:14px;" onclick="catEditor()">+ New category</button>`);
+  drawCatList();
+}
+function drawCatList(){
+  $('#catList').innerHTML = DB.categories.map(c=>`<div class="item">
+    <div class="avatar" style="background:${hex(c.color,.18)};">${c.icon}</div>
+    <div class="name" style="flex:1;">${esc(c.name)}</div>
+    <button class="link" onclick="catEditor(${c.id})">Edit</button>
+    <button class="link" style="color:#e57373;" onclick="delCat(${c.id})">Delete</button></div>`).join('');
+}
+let edColor=PALETTE[0], edIcon=ICONS[0];
+function catEditor(id){
+  const c = id? DB.categories.find(x=>x.id===id):null;
+  edColor = c?c.color:PALETTE[0]; edIcon = c?c.icon:ICONS[0];
+  openSheet(`<div class="grab"></div><h2>${c?'Edit category':'New category'}</h2>
+    <label class="field">Name</label>
+    <input id="cName" placeholder="e.g. Groceries" value="${c?esc(c.name):''}">
+    <label class="field">Icon</label>
+    <div id="iconRow" style="display:flex;flex-wrap:wrap;gap:8px;">${ICONS.map(i=>`<button class="iconpick ${i===edIcon?'on':''}" onclick="pickIcon('${i}',this)">${i}</button>`).join('')}</div>
+    <label class="field">Colour</label>
+    <div id="colRow" style="display:flex;flex-wrap:wrap;gap:10px;">${PALETTE.map(p=>`<div class="swatch ${p===edColor?'on':''}" style="background:${p};" onclick="pickColor('${p}',this)"></div>`).join('')}</div>
+    <button class="btn" style="margin-top:20px;" onclick="saveCat(${id||0})">${c?'Save':'Add category'}</button>`);
+}
+function pickIcon(i,el){ edIcon=i; document.querySelectorAll('#iconRow .iconpick').forEach(b=>b.classList.remove('on')); el.classList.add('on'); }
+function pickColor(p,el){ edColor=p; document.querySelectorAll('#colRow .swatch').forEach(b=>b.classList.remove('on')); el.classList.add('on'); }
+function saveCat(id){
+  const name=$('#cName').value.trim(); if(!name){ toast('Give the category a name'); return; }
+  if(id){ const c=DB.categories.find(x=>x.id===id); c.name=name; c.icon=edIcon; c.color=edColor; }
+  else{ DB.categories.push({id:nextId(),name,icon:edIcon,color:edColor}); }
+  save(); openCategories(); toast(id?'Category saved':'Category added'); 
+}
+function delCat(id){
+  const used=DB.expenses.filter(e=>e.categoryId===id).length;
+  if(!confirm(used? `This category has ${used} expense(s). Deleting it will also delete those expenses. Continue?` : 'Delete this category?'))return;
+  DB.expenses=DB.expenses.filter(e=>e.categoryId!==id);
+  DB.categories=DB.categories.filter(c=>c.id!==id);
+  save(); drawCatList(); toast('Category deleted');
+}
+
+/* ============================================================
+   SETTINGS ACTIONS
+============================================================ */
+function toggleDark(){ DB.settings.dark=!DB.settings.dark; applyTheme(); save(); renderSettings(); }
+function applyTheme(){ document.documentElement.setAttribute('data-theme', DB.settings.dark?'dark':'light'); }
+function openCurrency(){
+  openSheet(`<div class="grab"></div><h2>Choose currency</h2><div class="card">${CURRENCIES.map(c=>`
+    <div class="setting" onclick="setCurrency('${c[0]}')"><div class="lab" style="flex:1;">${c[2]} <span class="muted">(${c[1]})</span></div>${c[0]===DB.settings.currency?'<span style="color:var(--pink);font-weight:800;">✓</span>':''}</div>`).join('')}</div>`);
+}
+function setCurrency(code){ DB.settings.currency=code; save(); closeSheet(); render(); toast('Currency updated'); }
+function togglePin(){
+  if(DB.settings.pinEnabled){ DB.settings.pinEnabled=false; DB.settings.pin=''; save(); renderSettings(); toast('PIN lock turned off'); }
+  else{ setNewPin(); }
+}
+function showAbout(){
+  openSheet(`<div class="grab"></div>
+    <div style="text-align:center;padding:10px;">
+      <div style="width:64px;height:64px;border-radius:18px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto;">👛</div>
+      <h2 style="text-align:center;">Expense Tracker</h2>
+      <div class="muted">Version 1.0.0</div>
+      <p style="margin-top:14px;line-height:1.5;">A simple, private expense tracker. Everything stays in this browser on this device — nothing is uploaded anywhere.</p>
+      <p class="muted" style="font-size:13px;">Tip: use <b>Back up to file</b> regularly so you never lose your data if browser data is cleared.</p>
+      <div style="margin-top:8px;">Made with 💗</div>
+    </div>`);
+}
+
+/* ============================================================
+   BACKUP / RESTORE / CSV / PDF
+============================================================ */
+function backupJSON(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  download(blob,`expenses_backup_${todayISO()}.json`); toast('Backup downloaded');
+}
+function restoreJSON(ev){
+  const file=ev.target.files[0]; if(!file)return;
+  if(!confirm('Restoring will REPLACE all current data with the backup. Continue?')){ ev.target.value=''; return; }
+  const r=new FileReader();
+  r.onload=()=>{ try{
+      const data=JSON.parse(r.result);
+      if(!data.expenses||!data.categories) throw new Error('bad');
+      DB=data; if(!DB.settings)DB.settings={currency:'LKR',dark:false,pinEnabled:false,pin:''};
+      save(); applyTheme(); toast('Data restored'); render();
+    }catch(e){ toast('That file is not a valid backup'); } ev.target.value=''; };
+  r.readAsText(file);
+}
+function exportCSV(useRange){
+  const list = useRange? rangeExp() : DB.expenses;
+  if(!list.length){ toast('No expenses to export'); return; }
+  const rows=[['Date','Category','Note','Type','Amount']];
+  [...list].sort((a,b)=>a.date<b.date?-1:1).forEach(e=>rows.push([e.date,cat(e.categoryId).name,e.note||'',e.type,e.amount]));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  download(new Blob([csv],{type:'text/csv'}),`expenses_${todayISO()}.csv`); toast('CSV downloaded');
+}
+function download(blob,name){
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},100);
+}
+function printPDF(){
+  const list=rangeExp();
+  if(!list.length){ toast('No expenses in this range'); return; }
+  const total=list.reduce((s,e)=>s+e.amount,0);
+  const byCat={}; list.forEach(e=>{ const n=cat(e.categoryId).name; byCat[n]=(byCat[n]||0)+e.amount; });
+  const sorted=[...list].sort((a,b)=>a.date<b.date?-1:1);
+  $('#printArea').innerHTML=`
+    <div class="pbanner"><h1 style="margin:0;font-family:Quicksand;">Expense Report</h1>
+      <div>${prettyDate($('#exFrom').value)} — ${prettyDate($('#exTo').value)}</div></div>
+    <p><b>Grand Total:</b> ${money(total)} &nbsp;•&nbsp; <b>Entries:</b> ${list.length} &nbsp;•&nbsp; <b>Categories:</b> ${Object.keys(byCat).length}</p>
+    <h3>Category Totals</h3>
+    <table><tr><th>Category</th><th>Total</th></tr>
+      ${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${money(v)}</td></tr>`).join('')}</table>
+    <h3>All Expenses</h3>
+    <table><tr><th>Date</th><th>Category</th><th>Note</th><th>Type</th><th>Amount</th></tr>
+      ${sorted.map(e=>`<tr><td>${prettyDate(e.date)}</td><td>${esc(cat(e.categoryId).name)}</td><td>${esc(e.note||'')}</td><td>${e.type}</td><td>${money(e.amount)}</td></tr>`).join('')}</table>
+    <p style="text-align:right;font-weight:800;">Grand Total: ${money(total)}</p>`;
+  window.print();
+}
+
+/* ============================================================
+   PIN LOCK
+============================================================ */
+let pinBuffer='', pinMode='check', pinFirst='';
+function buildKeypad(){
+  $('#keypad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<div></div>':`<button onclick="pinKey('${k}')">${k}</button>`).join('');
+}
+function drawDots(){ $('#pinDots').innerHTML=[0,1,2,3].map(i=>`<div class="pindot ${i<pinBuffer.length?'f':''}"></div>`).join(''); }
+function pinKey(k){
+  if(k==='⌫'){ pinBuffer=pinBuffer.slice(0,-1); drawDots(); return; }
+  if(pinBuffer.length>=4)return;
+  pinBuffer+=k; drawDots();
+  if(pinBuffer.length===4) setTimeout(pinComplete,150);
+}
+function pinComplete(){
+  if(pinMode==='check'){
+    if(pinBuffer===DB.settings.pin){ $('#lockScreen').classList.add('hidden'); }
+    else{ $('#lockMsg').textContent='Wrong PIN — try again'; pinBuffer=''; drawDots(); }
+  } else if(pinMode==='set1'){
+    pinFirst=pinBuffer; pinBuffer=''; drawDots(); $('#lockMsg').textContent='Confirm your PIN';
+    pinMode='set2';
+  } else if(pinMode==='set2'){
+    if(pinBuffer===pinFirst){ DB.settings.pin=pinBuffer; DB.settings.pinEnabled=true; save(); $('#lockScreen').classList.add('hidden'); renderSettings(); toast('PIN lock enabled'); }
+    else{ $('#lockMsg').textContent='PINs did not match — start again'; pinBuffer=''; pinFirst=''; pinMode='set1'; drawDots(); }
+  }
+}
+function setNewPin(){
+  pinMode='set1'; pinBuffer=''; pinFirst=''; buildKeypad(); drawDots();
+  $('#lockMsg').textContent='Choose a 4-digit PIN';
+  $('#lockScreen').classList.remove('hidden');
+}
+function lockOnLoad(){
+  if(DB.settings.pinEnabled && DB.settings.pin){
+    pinMode='check'; pinBuffer=''; buildKeypad(); drawDots();
+    $('#lockMsg').textContent='Enter your PIN';
+    $('#lockScreen').classList.remove('hidden');
+  }
+}
+
+/* ============================================================
+   SHEET helpers
+============================================================ */
+function openSheet(html,center){
+  $('#sheet').innerHTML=html;
+  const bg=$('#sheetBg'); bg.classList.toggle('center-mode',!!center);
+  $('#sheet').classList.toggle('center',!!center);
+  bg.classList.add('open');
+}
+function closeSheet(){ $('#sheetBg').classList.remove('open'); }
+
+/* export-range live update */
+document.addEventListener('input',e=>{ if(e.target.id==='exFrom'||e.target.id==='exTo') updateExSummary(); });
+
+/* ============================================================
+   INIT
+============================================================ */
+applyTheme();
+buildKeypad();
+lockOnLoad();
+go('dash');
+</script>
+</body>
+</html>
